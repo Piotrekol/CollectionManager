@@ -57,10 +57,25 @@ public partial class OsuRealmReaderTests : IDisposable
         mapDataManager.Received(1).StoreBeatmap(Arg.Any<LazerBeatmap>());
     }
 
+    [Fact]
+    public void LoadReadsScoresAndBeatmapsFromSchema53File()
+    {
+        string realmFilePath = CreateRealmFile(53, withNewerStreamTable: true);
+        IMapDataManager mapDataManager = Substitute.For<IMapDataManager>();
+        IScoreDataManager scoreDataManager = Substitute.For<IScoreDataManager>();
+        _ = scoreDataManager.Scores.Returns([]);
+
+        new OsuLazerDatabase(mapDataManager, scoreDataManager).Load(realmFilePath, null, TestContext.Current.CancellationToken);
+
+        scoreDataManager.Received(1).Store(Arg.Any<LazerReplay>());
+        mapDataManager.Received(1).StoreBeatmap(Arg.Any<LazerBeatmap>());
+    }
+
     [Theory]
     [InlineData(51, false)]
     [InlineData(52, true)]
-    public void CollectionRoundtripWorksOnBothSchemaVersions(ulong schemaVersion, bool withNewerStreamTable)
+    [InlineData(53, true)]
+    public void CollectionRoundtripWorksOnSupportedSchemaVersions(ulong schemaVersion, bool withNewerStreamTable)
     {
         string realmFilePath = CreateRealmFile(schemaVersion, withNewerStreamTable);
         LazerCollectionHandler handler = new();
@@ -129,7 +144,7 @@ public partial class OsuRealmReaderTests : IDisposable
 
         string latestPath = Path.Combine(_directory, "latest.realm");
         handler.Write(collections, latestPath, LazerRealmSchemaVersion.Latest);
-        _ = TestRealmReader.Open(latestPath).SchemaVersion.Should().Be(LazerRealmSchemaVersion.V52);
+        _ = TestRealmReader.Open(latestPath).SchemaVersion.Should().Be(LazerRealmSchemaVersion.V53);
     }
 
     [Fact]

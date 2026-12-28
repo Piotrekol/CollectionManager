@@ -26,6 +26,7 @@ public partial class OsuRealmReader
     [
         (LazerRealmSchemaVersion.V51, BaseAdapter),
         (LazerRealmSchemaVersion.V52, BaseAdapter),
+        (LazerRealmSchemaVersion.V53, BaseAdapter),
     ];
 
     private static LazerRealmSchemaVersion _lastLoadedSchemaVersion = LazerRealmSchemaVersion.Latest;
