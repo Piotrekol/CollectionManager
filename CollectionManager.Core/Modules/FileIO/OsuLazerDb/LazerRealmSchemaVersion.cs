@@ -19,4 +19,5 @@ public enum LazerRealmSchemaVersion
 
     V51 = 51,
     V52 = 52,
+    V53 = 53,
 }
